@@ -1,0 +1,36 @@
+FLASHING THE 3 BOARDS - do them in this order
+
+SETUP (once)
+- Arduino IDE > Boards Manager > "esp32 by Espressif" version 3.0.7
+  (newer versions break the fridge screen).
+- Board for all 3: ESP32S3 Dev Module. Pick the COM port of the board
+  that is plugged in.
+- Unzip each file. Keep the folder name the same as the .ino inside it.
+
+1. MAIN BOARD (camera + barcode scanner) - main_terminal.zip
+- Libraries: Arducam_Mega, ArduinoJson
+- Put secrets.h in the main_terminal folder (sent separately, not on
+  GitHub). secrets.example.h shows what goes in it.
+- Tools: PSRAM = OPI PSRAM, Partition Scheme = Huge APP
+- Upload main_terminal.ino
+- Serial Monitor at 115200: write down "MAIN ESP32 MAC: xx:xx:xx:xx:xx:xx"
+
+2. SYSTEM 2 (sensor + battery) - System2_node.zip
+- Libraries: Adafruit BME680, Adafruit NeoPixel (click "Install all")
+- Open System2_node.ino. Around line 64, set receiverAddress to the MAC
+  from step 1. Right now it is 0x1C, 0xDB, 0xD4, 0x77, 0xE1, 0x94.
+- Tools: PSRAM = Disabled
+- Upload. It sleeps most of the time: if it won't connect, hold BOOT
+  while plugging in the USB cable.
+
+3. FRIDGE SCREEN (CrowPanel 7") - fridge_screen.zip
+- Libraries: LovyanGFX 1.2.7, ArduinoJson
+- Tools: PSRAM = OPI PSRAM, Partition Scheme = Huge APP
+- Upload fridge_screen.ino. Wi-Fi is set up on the screen itself.
+
+CHECK IT WORKS
+- Main board Serial Monitor shows "SYSTEM 2 PACKET ACCEPTED (battery X.XX V)"
+  within about a minute.
+- Fridge screen top bar shows a battery icon and a percentage.
+- Add item > Produce: drop-down list and a big "Scan produce" button.
+- Home > Produce > Chart: a bar for each produce item with days left.
